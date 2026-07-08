@@ -283,7 +283,7 @@ function TrackPage() {
             />
           </div>
 
-          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((g) => (
               <GrievanceChip
                 key={g.id}
@@ -438,33 +438,35 @@ function GrievanceChip({
       type="button"
       onClick={onSelect}
       className={cn(
-        "group flex items-center gap-3 rounded-xl border bg-white p-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-md",
+        "group flex flex-col gap-2 rounded-xl border bg-white p-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-md",
         active
           ? "border-primary/60 ring-2 ring-primary/20"
           : "border-border/70",
       )}
     >
-      <span
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-white text-sm font-bold shadow-inner"
-        style={{ background: "oklch(0.62 0.18 145)" }}
-        aria-hidden
-      >
-        {g.status.charAt(0)}
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-[13px] font-semibold text-foreground">
-          {g.id}
+      <div className="flex items-start gap-2.5">
+        <span
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-white text-sm font-bold shadow-inner"
+          style={{ background: "oklch(0.62 0.18 145)" }}
+          aria-hidden
+        >
+          {g.status.charAt(0)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="break-all text-[13px] font-semibold leading-tight text-foreground">
+            {g.id}
+          </div>
+          <div className="mt-0.5 text-[11px] text-muted-foreground">{g.age}</div>
         </div>
-        <div className="text-[11px] text-muted-foreground">{g.age}</div>
+        <span
+          className={cn(
+            "shrink-0 rounded-md border border-current/20 bg-current/5 px-2 py-0.5 text-[10px] font-semibold",
+            statusColor,
+          )}
+        >
+          {g.status}
+        </span>
       </div>
-      <span
-        className={cn(
-          "shrink-0 rounded-md border border-current/20 bg-current/5 px-2 py-1 text-[11px] font-semibold",
-          statusColor,
-        )}
-      >
-        {g.status}
-      </span>
     </button>
   );
 }
