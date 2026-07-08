@@ -26,17 +26,12 @@ function commit(next: ChatThread[]) {
 }
 
 export function useThreads() {
-  const [threads, setThreads] = useState<ChatThread[]>(() =>
-    typeof window === "undefined" ? [] : getInitial(),
-  );
+  // Always start empty to avoid SSR/client hydration mismatch; hydrate in effect.
+  const [threads, setThreads] = useState<ChatThread[]>([]);
 
   useEffect(() => {
-    // Hydrate on client mount if SSR gave us empty
-    if (threads.length === 0 && cachedThreads === null) {
-      const loaded = loadThreads();
-      cachedThreads = loaded;
-      if (loaded.length > 0) setThreads(loaded);
-    }
+    const loaded = getInitial();
+    setThreads(loaded);
     const cb = (t: ChatThread[]) => setThreads(t);
     listeners.add(cb);
     return () => {
