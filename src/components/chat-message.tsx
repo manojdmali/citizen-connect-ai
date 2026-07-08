@@ -1,4 +1,4 @@
-import { ShieldCheck, User } from "lucide-react";
+import { FileText, ShieldCheck, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ChatMessage as ChatMessageType } from "@/lib/threads";
 
@@ -58,6 +58,45 @@ export function ChatMessage({ message }: { message: ChatMessageType }) {
           )}
         >
           {message.content}
+          {message.attachments && message.attachments.length > 0 && (
+            <div className={cn("mt-2 flex flex-wrap gap-2", !message.content && "mt-0")}>
+              {message.attachments.map((a) =>
+                a.kind === "image" ? (
+                  <a
+                    key={a.id}
+                    href={a.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block overflow-hidden rounded-lg border border-border/60 bg-background/40"
+                  >
+                    <img
+                      src={a.url}
+                      alt={a.name}
+                      className="max-h-48 max-w-[240px] object-cover"
+                    />
+                  </a>
+                ) : (
+                  <a
+                    key={a.id}
+                    href={a.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2 rounded-lg border border-border/60 bg-background/60 px-2.5 py-2 text-xs text-foreground hover:bg-background"
+                  >
+                    <div className="grid h-8 w-8 place-items-center rounded-md bg-muted text-muted-foreground">
+                      <FileText className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="max-w-[160px] truncate font-medium">{a.name}</div>
+                      <div className="text-[10px] text-muted-foreground">
+                        {a.kind === "pdf" ? "PDF" : "File"} · {(a.size / 1024).toFixed(0)} KB
+                      </div>
+                    </div>
+                  </a>
+                ),
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -1,13 +1,15 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { PencilLine, Send, Sparkle, Wand2 } from "lucide-react";
+import { PencilLine, Sparkle, Wand2 } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { ChatMessage, TypingIndicator } from "@/components/chat-message";
 import { ChatComposer } from "@/components/chat-composer";
-import { makeId, type ChatMessage as ChatMessageType } from "@/lib/threads";
+import {
+  makeId,
+  type ChatAttachment,
+  type ChatMessage as ChatMessageType,
+} from "@/lib/threads";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/lodge")({
@@ -68,11 +70,6 @@ function refineDetails(text: string): string {
 }
 
 function LodgePage() {
-  const navigate = useNavigate();
-  const [dept, setDept] = useState(DEPTS[0]);
-  const [subject, setSubject] = useState("");
-  const [details, setDetails] = useState("");
-
   const [messages, setMessages] = useState<ChatMessageType[]>([
     {
       id: makeId("m"),
@@ -90,22 +87,39 @@ function LodgePage() {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
   }, [messages, pending]);
 
-  const handleAssistantTurn = (userText: string) => {
+  const handleAssistantTurn = (userText: string, attachments?: ChatAttachment[]) => {
     setPending(true);
+    const hasFiles = !!attachments && attachments.length > 0;
+    const displayText =
+      userText || (hasFiles ? `Shared ${attachments!.length} file(s) for review.` : "");
     setMessages((prev) => [
       ...prev,
-      { id: makeId("m"), role: "user", content: userText, createdAt: Date.now() },
+      {
+        id: makeId("m"),
+        role: "user",
+        content: displayText,
+        createdAt: Date.now(),
+        attachments,
+      },
     ]);
 
     setTimeout(() => {
-      const detected = detectDept(userText);
-      const subj = suggestSubject(userText);
-      const body = refineDetails(userText);
-      setDraft({ dept: detected, subject: subj, details: body });
-
-      const reply = detected
-        ? `Got it. This looks like a matter for **${detected}**. I've prepared a suggested subject and a formal description on the right — click "Use draft" to fill the form, or reply with more details (dates, location, reference numbers) to refine it.`
-        : `Thanks — I've drafted a subject line and a formal description on the right. Could you share which department this relates to, or add more context (location, date, reference numbers) so I can route it correctly?`;
+      let reply: string;
+      if (userText) {
+        const detected = detectDept(userText);
+        const subj = suggestSubject(userText);
+        const body = refineDetails(userText);
+        setDraft({ dept: detected, subject: subj, details: body });
+        reply = detected
+          ? `Got it. This looks like a matter for **${detected}**${
+              hasFiles ? `, and I've noted ${attachments!.length} attachment(s) as supporting evidence` : ""
+            }. I've prepared a polished draft — click "Use draft" when you're ready to submit.`
+          : `Thanks — I've drafted a subject line and formal description${
+              hasFiles ? ` and attached your ${attachments!.length} file(s)` : ""
+            }. Could you share which department this relates to, or add more context so I can route it correctly?`;
+      } else {
+        reply = `I've received ${attachments!.length} attachment(s). Please add a short description of the issue so I can draft the grievance for you.`;
+      }
 
       setMessages((prev) => [
         ...prev,
@@ -116,10 +130,8 @@ function LodgePage() {
   };
 
   const applyDraft = () => {
-    if (draft.dept && DEPTS.includes(draft.dept)) setDept(draft.dept);
-    if (draft.subject) setSubject(draft.subject);
-    if (draft.details) setDetails(draft.details);
-    toast.success("Draft applied to the form. Review and submit.");
+    const id = `NGCP/E/2026/${Math.floor(1000000 + Math.random() * 9000000)}`;
+    toast.success(`Draft ready. Grievance reference: ${id}`);
   };
 
   return (
