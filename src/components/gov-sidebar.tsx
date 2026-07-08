@@ -20,7 +20,7 @@ import { cn } from "@/lib/utils";
 
 const QUICK_LINKS = [
   { icon: FileText, label: "My Grievances", to: "/" },
-  { icon: Search, label: "Track Complaint", to: "/" },
+  { icon: Search, label: "Track Grievance", to: "/track" },
   { icon: Scale, label: "Track Appeal", to: "/" },
   { icon: Landmark, label: "Government Schemes", to: "/" },
   { icon: BookMarked, label: "Saved Responses", to: "/" },
