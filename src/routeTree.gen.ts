@@ -14,6 +14,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SchemesRouteImport } from './routes/schemes'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as LodgeRouteImport } from './routes/lodge'
 import { Route as HelpRouteImport } from './routes/help'
@@ -46,6 +47,11 @@ const SchemesRoute = SchemesRouteImport.update({
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
   path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificationsRoute = NotificationsRouteImport.update({
@@ -97,6 +103,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/lodge': typeof LodgeRoute
   '/notifications': typeof NotificationsRoute
+  '/profile': typeof ProfileRoute
   '/saved': typeof SavedRoute
   '/schemes': typeof SchemesRoute
   '/settings': typeof SettingsRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/lodge': typeof LodgeRoute
   '/notifications': typeof NotificationsRoute
+  '/profile': typeof ProfileRoute
   '/saved': typeof SavedRoute
   '/schemes': typeof SchemesRoute
   '/settings': typeof SettingsRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/lodge': typeof LodgeRoute
   '/notifications': typeof NotificationsRoute
+  '/profile': typeof ProfileRoute
   '/saved': typeof SavedRoute
   '/schemes': typeof SchemesRoute
   '/settings': typeof SettingsRoute
@@ -145,6 +154,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/lodge'
     | '/notifications'
+    | '/profile'
     | '/saved'
     | '/schemes'
     | '/settings'
@@ -160,6 +170,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/lodge'
     | '/notifications'
+    | '/profile'
     | '/saved'
     | '/schemes'
     | '/settings'
@@ -175,6 +186,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/lodge'
     | '/notifications'
+    | '/profile'
     | '/saved'
     | '/schemes'
     | '/settings'
@@ -191,6 +203,7 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   LodgeRoute: typeof LodgeRoute
   NotificationsRoute: typeof NotificationsRoute
+  ProfileRoute: typeof ProfileRoute
   SavedRoute: typeof SavedRoute
   SchemesRoute: typeof SchemesRoute
   SettingsRoute: typeof SettingsRoute
@@ -234,6 +247,13 @@ declare module '@tanstack/react-router' {
       path: '/saved'
       fullPath: '/saved'
       preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notifications': {
@@ -303,6 +323,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   LodgeRoute: LodgeRoute,
   NotificationsRoute: NotificationsRoute,
+  ProfileRoute: ProfileRoute,
   SavedRoute: SavedRoute,
   SchemesRoute: SchemesRoute,
   SettingsRoute: SettingsRoute,
