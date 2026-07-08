@@ -77,14 +77,22 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "NEXTGEN AI Citizen Assistant — Government of India" },
+      {
+        name: "description",
+        content:
+          "Lodge grievances, track complaints and appeals, discover schemes, and get help in your language — powered by CPGRAMS 2.0.",
+      },
+      { name: "author", content: "Government of India" },
+      { property: "og:title", content: "NEXTGEN AI Citizen Assistant — Government of India" },
+      {
+        property: "og:description",
+        content:
+          "AI-powered citizen assistant for grievances, schemes and departmental support across India.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:site", content: "@GoIMinistry" },
     ],
     links: [
       {
