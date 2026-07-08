@@ -160,7 +160,7 @@ function LodgePage() {
             )}
           </header>
 
-          <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
+          <div ref={scrollRef} className="chat-pattern flex-1 space-y-4 overflow-y-auto px-4 py-4">
             {messages.map((m) => (
               <ChatMessage key={m.id} message={m} />
             ))}
