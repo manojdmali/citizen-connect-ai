@@ -3,14 +3,11 @@ import {
   Bell,
   ChevronDown,
   HelpCircle,
-  LayoutGrid,
   LogIn,
   Mail,
   Menu,
   PencilLine,
   Phone,
-  Repeat2,
-  Search,
   ShieldCheck,
   User,
 } from "lucide-react";
@@ -81,13 +78,6 @@ const NAV: NavItem[] = [
     ],
   },
   { label: "About", to: "/help" },
-];
-
-const TOP_TABS = [
-  { key: "dashboard", label: "Dashboard", icon: LayoutGrid, to: "/" as const },
-  { key: "lodge", label: "Lodge Grievance", icon: PencilLine, to: "/lodge" as const },
-  { key: "track", label: "Track Grievance", icon: Search, to: "/track" as const },
-  { key: "appeal", label: "Track Appeal", icon: Repeat2, to: "/appeals" as const },
 ];
 
 interface GovHeaderProps {
@@ -274,32 +264,6 @@ export function GovHeader({ onMenuClick }: GovHeaderProps) {
       </div>
       </div>
 
-      {/* Secondary tab bar */}
-      <div className="border-b border-border/70 bg-white">
-        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 py-1.5 sm:px-6">
-          {TOP_TABS.map((t) => {
-            const active = isActive(t.to);
-            return (
-              <Link
-                key={t.key}
-                to={t.to}
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors",
-                  active
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <t.icon className="h-4 w-4" />
-                {t.label}
-                {active && (
-                  <span className="ml-1 hidden h-[3px] w-6 rounded-full bg-primary sm:inline-block" />
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
     </header>
   );
 }
