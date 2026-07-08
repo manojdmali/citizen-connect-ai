@@ -192,12 +192,6 @@ const APPEALS: Appeal[] = [
   },
 ];
 
-const TABS = [
-  { key: "dashboard", label: "Dashboard", icon: LayoutGrid, to: "/" as const },
-  { key: "lodge", label: "Lodge Grievance", icon: PencilLine, to: "/lodge" as const },
-  { key: "track", label: "Track Grievance", icon: Search, to: "/track" as const },
-  { key: "appeal", label: "Track Appeal", icon: Repeat2, to: "/appeals" as const },
-];
 
 function AppealsPage() {
   const [query, setQuery] = useState("");
