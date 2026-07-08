@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { FileText, Image as ImageIcon, Mic, Paperclip, SendHorizontal, X } from "lucide-react";
+import {
+  AlertCircle,
+  FileText,
+  Image as ImageIcon,
+  Mic,
+  Paperclip,
+  RotateCw,
+  SendHorizontal,
+  X,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { makeId, type ChatAttachment } from "@/lib/threads";
@@ -15,11 +24,38 @@ interface ChatComposerProps {
 }
 
 const DEFAULT_ACCEPT = "image/*,application/pdf";
+const ALLOWED_MIME_PREFIXES = ["image/"];
+const ALLOWED_MIME_EXACT = ["application/pdf"];
+
+type UploadStatus = "uploading" | "ready" | "error";
+
+interface PendingAttachment extends ChatAttachment {
+  status: UploadStatus;
+  progress: number;
+  error?: string;
+  file?: File;
+}
 
 function fileKind(type: string): ChatAttachment["kind"] {
   if (type.startsWith("image/")) return "image";
   if (type === "application/pdf") return "pdf";
   return "file";
+}
+
+function validateFile(f: File, maxBytes: number, maxMB: number): string | null {
+  const type = f.type || "";
+  const okType =
+    ALLOWED_MIME_PREFIXES.some((p) => type.startsWith(p)) ||
+    ALLOWED_MIME_EXACT.includes(type);
+  if (!okType) {
+    return `Unsupported file type${type ? ` (${type})` : ""}. Only images and PDF are allowed.`;
+  }
+  if (f.size === 0) return "This file is empty and cannot be uploaded.";
+  if (f.size > maxBytes) {
+    const mb = (f.size / 1024 / 1024).toFixed(1);
+    return `File is ${mb} MB — the ${maxMB} MB limit was exceeded.`;
+  }
+  return null;
 }
 
 export function ChatComposer({
@@ -31,9 +67,17 @@ export function ChatComposer({
   maxFileSizeMB = 10,
 }: ChatComposerProps) {
   const [value, setValue] = useState("");
-  const [attachments, setAttachments] = useState<ChatAttachment[]>([]);
+  const [attachments, setAttachments] = useState<PendingAttachment[]>([]);
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const timersRef = useRef<Map<string, number>>(new Map());
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((t) => window.clearInterval(t));
+      timersRef.current.clear();
+    };
+  }, []);
 
   useEffect(() => {
     ref.current?.focus();
@@ -46,42 +90,119 @@ export function ChatComposer({
     el.style.height = Math.min(el.scrollHeight, 200) + "px";
   }, [value]);
 
+  const startUpload = (att: PendingAttachment) => {
+    // Simulated progressive upload. Replace with real XHR/fetch when wiring
+    // a backend — update progress/status/error the same way.
+    const timer = window.setInterval(() => {
+      setAttachments((prev) =>
+        prev.map((a) => {
+          if (a.id !== att.id || a.status !== "uploading") return a;
+          const next = Math.min(100, a.progress + Math.random() * 18 + 6);
+          if (next >= 100) {
+            const existing = timersRef.current.get(a.id);
+            if (existing) {
+              window.clearInterval(existing);
+              timersRef.current.delete(a.id);
+            }
+            return { ...a, progress: 100, status: "ready" };
+          }
+          return { ...a, progress: next };
+        }),
+      );
+    }, 180);
+    timersRef.current.set(att.id, timer);
+  };
+
   const handleFiles = (files: FileList | null) => {
     if (!files || !files.length) return;
     const maxBytes = maxFileSizeMB * 1024 * 1024;
-    const next: ChatAttachment[] = [];
+    const additions: PendingAttachment[] = [];
     Array.from(files).forEach((f) => {
-      if (f.size > maxBytes) {
-        toast.error(`${f.name} is larger than ${maxFileSizeMB}MB`);
+      const error = validateFile(f, maxBytes, maxFileSizeMB);
+      const id = makeId("att");
+      if (error) {
+        toast.error(`${f.name}: ${error}`);
+        additions.push({
+          id,
+          name: f.name,
+          type: f.type || "application/octet-stream",
+          size: f.size,
+          url: "",
+          kind: fileKind(f.type),
+          status: "error",
+          progress: 0,
+          error,
+        });
         return;
       }
-      next.push({
-        id: makeId("att"),
+      additions.push({
+        id,
         name: f.name,
         type: f.type || "application/octet-stream",
         size: f.size,
         url: URL.createObjectURL(f),
         kind: fileKind(f.type),
+        status: "uploading",
+        progress: 4,
+        file: f,
       });
     });
-    if (next.length) setAttachments((prev) => [...prev, ...next]);
+    if (additions.length) {
+      setAttachments((prev) => [...prev, ...additions]);
+      additions.forEach((a) => {
+        if (a.status === "uploading") startUpload(a);
+      });
+    }
     if (fileRef.current) fileRef.current.value = "";
   };
 
+  const retryAttachment = (id: string) => {
+    setAttachments((prev) =>
+      prev.map((a) => {
+        if (a.id !== id) return a;
+        if (!a.file) return a;
+        const maxBytes = maxFileSizeMB * 1024 * 1024;
+        const err = validateFile(a.file, maxBytes, maxFileSizeMB);
+        if (err) return { ...a, status: "error", progress: 0, error: err };
+        const url = a.url || URL.createObjectURL(a.file);
+        return { ...a, status: "uploading", progress: 4, error: undefined, url };
+      }),
+    );
+    const target = attachments.find((a) => a.id === id);
+    if (target)
+      startUpload({ ...target, status: "uploading", progress: 4, error: undefined });
+  };
+
   const removeAttachment = (id: string) => {
+    const existing = timersRef.current.get(id);
+    if (existing) {
+      window.clearInterval(existing);
+      timersRef.current.delete(id);
+    }
     setAttachments((prev) => {
       const target = prev.find((a) => a.id === id);
-      if (target) URL.revokeObjectURL(target.url);
+      if (target?.url) URL.revokeObjectURL(target.url);
       return prev.filter((a) => a.id !== id);
     });
   };
+
+  const hasUploading = attachments.some((a) => a.status === "uploading");
+  const hasErrors = attachments.some((a) => a.status === "error");
+  const readyAttachments = attachments.filter((a) => a.status === "ready");
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
     const trimmed = value.trim();
     if (disabled) return;
-    if (!trimmed && attachments.length === 0) return;
-    onSubmit(trimmed, attachments.length ? attachments : undefined);
+    if (hasUploading) {
+      toast.error("Please wait for uploads to finish before sending.");
+      return;
+    }
+    if (!trimmed && readyAttachments.length === 0) return;
+    const clean: ChatAttachment[] = readyAttachments.map(
+      ({ status: _s, progress: _p, error: _e, file: _f, ...rest }) => rest,
+    );
+    onSubmit(trimmed, clean.length ? clean : undefined);
     setValue("");
     setAttachments([]);
     requestAnimationFrame(() => ref.current?.focus());
@@ -114,39 +235,115 @@ export function ChatComposer({
       <form onSubmit={submit} className="mx-auto max-w-3xl">
         {attachments.length > 0 && (
           <div className="mb-2 flex flex-wrap gap-2">
-            {attachments.map((a) => (
-              <div
-                key={a.id}
-                className="group relative flex items-center gap-2 rounded-lg border border-border bg-card p-1.5 pr-7 shadow-sm"
-              >
-                {a.kind === "image" ? (
-                  <img
-                    src={a.url}
-                    alt={a.name}
-                    className="h-10 w-10 rounded-md object-cover"
-                  />
-                ) : (
-                  <div className="grid h-10 w-10 place-items-center rounded-md bg-muted text-muted-foreground">
-                    {a.kind === "pdf" ? <FileText className="h-5 w-5" /> : <ImageIcon className="h-5 w-5" />}
-                  </div>
-                )}
-                <div className="min-w-0">
-                  <div className="max-w-[160px] truncate text-xs font-medium">{a.name}</div>
-                  <div className="text-[10px] text-muted-foreground">
-                    {a.kind === "pdf" ? "PDF" : a.type.split("/")[1]?.toUpperCase() || "FILE"} ·{" "}
-                    {(a.size / 1024).toFixed(0)} KB
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => removeAttachment(a.id)}
-                  aria-label={`Remove ${a.name}`}
-                  className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-background/80 text-muted-foreground hover:bg-destructive hover:text-destructive-foreground"
+            {attachments.map((a) => {
+              const isError = a.status === "error";
+              const isUploading = a.status === "uploading";
+              return (
+                <div
+                  key={a.id}
+                  className={
+                    "group relative flex w-[240px] items-start gap-2 rounded-lg border bg-card p-1.5 pr-7 shadow-sm " +
+                    (isError ? "border-destructive/60" : "border-border")
+                  }
                 >
-                  <X className="h-3 w-3" />
-                </button>
-              </div>
-            ))}
+                  {a.kind === "image" && a.url ? (
+                    <img
+                      src={a.url}
+                      alt={a.name}
+                      className={
+                        "h-10 w-10 shrink-0 rounded-md object-cover " +
+                        (isUploading ? "opacity-60" : "")
+                      }
+                    />
+                  ) : (
+                    <div
+                      className={
+                        "grid h-10 w-10 shrink-0 place-items-center rounded-md " +
+                        (isError
+                          ? "bg-destructive/10 text-destructive"
+                          : "bg-muted text-muted-foreground")
+                      }
+                    >
+                      {isError ? (
+                        <AlertCircle className="h-5 w-5" />
+                      ) : a.kind === "pdf" ? (
+                        <FileText className="h-5 w-5" />
+                      ) : (
+                        <ImageIcon className="h-5 w-5" />
+                      )}
+                    </div>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1">
+                      <div className="max-w-[150px] truncate text-xs font-medium">
+                        {a.name}
+                      </div>
+                    </div>
+                    <div className="text-[10px] text-muted-foreground">
+                      {a.kind === "pdf"
+                        ? "PDF"
+                        : a.type.split("/")[1]?.toUpperCase() || "FILE"}{" "}
+                      · {(a.size / 1024).toFixed(0)} KB
+                    </div>
+                    {isUploading && (
+                      <div className="mt-1">
+                        <div className="h-1 w-full overflow-hidden rounded-full bg-muted">
+                          <div
+                            className="h-full rounded-full bg-gov-navy transition-[width] duration-200 ease-out"
+                            style={{ width: `${Math.round(a.progress)}%` }}
+                          />
+                        </div>
+                        <div
+                          className="mt-0.5 text-[10px] text-muted-foreground"
+                          aria-live="polite"
+                        >
+                          Uploading {Math.round(a.progress)}%
+                        </div>
+                      </div>
+                    )}
+                    {a.status === "ready" && (
+                      <div className="mt-0.5 text-[10px] font-medium text-gov-green">
+                        Uploaded
+                      </div>
+                    )}
+                    {isError && (
+                      <div className="mt-0.5 flex items-start gap-1 text-[10px] text-destructive" role="alert">
+                        <span className="line-clamp-2">{a.error}</span>
+                      </div>
+                    )}
+                    {isError && a.file && (
+                      <button
+                        type="button"
+                        onClick={() => retryAttachment(a.id)}
+                        className="mt-1 inline-flex items-center gap-1 rounded-md border border-border bg-background px-1.5 py-0.5 text-[10px] font-medium text-foreground hover:bg-accent"
+                      >
+                        <RotateCw className="h-2.5 w-2.5" /> Retry
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeAttachment(a.id)}
+                    aria-label={`Remove ${a.name}`}
+                    className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-background/80 text-muted-foreground hover:bg-destructive hover:text-destructive-foreground"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {hasErrors && (
+          <div
+            className="mb-2 flex items-center gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-2.5 py-1.5 text-[11px] text-destructive"
+            role="alert"
+          >
+            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              Some attachments failed. Fix the highlighted files or remove them to
+              continue.
+            </span>
           </div>
         )}
         <div className="flex items-end gap-2 rounded-2xl border border-input bg-card p-2 shadow-sm focus-within:border-primary/60 focus-within:ring-2 focus-within:ring-ring/30">
@@ -196,7 +393,11 @@ export function ChatComposer({
             type="submit"
             size="icon"
             aria-label="Send message"
-            disabled={disabled || (!value.trim() && attachments.length === 0)}
+            disabled={
+              disabled ||
+              hasUploading ||
+              (!value.trim() && readyAttachments.length === 0)
+            }
             className="h-11 w-11 shrink-0 rounded-xl bg-gov-navy text-primary-foreground hover:bg-gov-navy-deep"
           >
             <SendHorizontal className="h-5 w-5" />
@@ -204,8 +405,11 @@ export function ChatComposer({
         </div>
         <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] text-muted-foreground">
           <span>
-            Enter to send · Shift+Enter for a new line
-            {allowAttachments && " · Attach images or PDF"}
+            {hasUploading
+              ? "Uploading attachments…"
+              : `Enter to send · Shift+Enter for a new line${
+                  allowAttachments ? " · Images & PDF up to " + maxFileSizeMB + "MB" : ""
+                }`}
           </span>
           <span>{value.length}/2000</span>
         </div>
