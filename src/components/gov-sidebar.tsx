@@ -11,6 +11,7 @@ import {
   Search,
   Settings,
   Trash2,
+  UserCircle2,
   X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ const QUICK_LINKS = [
   { icon: Bell, label: "Notifications", to: "/notifications" },
   { icon: HelpCircle, label: "Help Center", to: "/help" },
   { icon: Settings, label: "Settings", to: "/settings" },
+  { icon: UserCircle2, label: "My Profile", to: "/profile" },
 ] as const;
 
 interface GovSidebarProps {
