@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TrackRouteImport } from './routes/track'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as LodgeRouteImport } from './routes/lodge'
 import { Route as GrievancesRouteImport } from './routes/grievances'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
@@ -24,6 +25,11 @@ const TrackRoute = TrackRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LodgeRoute = LodgeRouteImport.update({
+  id: '/lodge',
+  path: '/lodge',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GrievancesRoute = GrievancesRouteImport.update({
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/grievances': typeof GrievancesRoute
+  '/lodge': typeof LodgeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/track': typeof TrackRoute
   '/chat/$threadId': typeof ChatThreadIdRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/grievances': typeof GrievancesRoute
+  '/lodge': typeof LodgeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/track': typeof TrackRoute
   '/chat/$threadId': typeof ChatThreadIdRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/grievances': typeof GrievancesRoute
+  '/lodge': typeof LodgeRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/track': typeof TrackRoute
   '/chat/$threadId': typeof ChatThreadIdRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/grievances'
+    | '/lodge'
     | '/sitemap.xml'
     | '/track'
     | '/chat/$threadId'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/grievances'
+    | '/lodge'
     | '/sitemap.xml'
     | '/track'
     | '/chat/$threadId'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/grievances'
+    | '/lodge'
     | '/sitemap.xml'
     | '/track'
     | '/chat/$threadId'
@@ -103,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
   GrievancesRoute: typeof GrievancesRoute
+  LodgeRoute: typeof LodgeRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TrackRoute: typeof TrackRoute
   ChatThreadIdRoute: typeof ChatThreadIdRoute
@@ -122,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lodge': {
+      id: '/lodge'
+      path: '/lodge'
+      fullPath: '/lodge'
+      preLoaderRoute: typeof LodgeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/grievances': {
@@ -159,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   GrievancesRoute: GrievancesRoute,
+  LodgeRoute: LodgeRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TrackRoute: TrackRoute,
   ChatThreadIdRoute: ChatThreadIdRoute,
