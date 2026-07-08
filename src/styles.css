@@ -172,3 +172,20 @@
     color: var(--color-foreground);
   }
 }
+
+/*
+ * Decorative mandala + lotus doodle background for chat surfaces,
+ * inspired by WhatsApp-style tiled patterns. Kept subtle so message
+ * bubbles stay readable in both light and dark themes.
+ */
+@utility chat-pattern {
+  background-color: color-mix(in oklab, var(--gov-navy) 4%, var(--card));
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' fill='none' stroke='%230a2540' stroke-width='0.9' opacity='0.35'><g><circle cx='70' cy='70' r='18'/><circle cx='70' cy='70' r='10'/><circle cx='70' cy='70' r='3' fill='%230a2540' stroke='none'/><g stroke-linecap='round'><path d='M70 50 L72 62 L70 70 L68 62 Z'/><path d='M70 90 L72 78 L70 70 L68 78 Z'/><path d='M50 70 L62 72 L70 70 L62 68 Z'/><path d='M90 70 L78 72 L70 70 L78 68 Z'/><path d='M56 56 L64 64 L70 70 L62 62 Z'/><path d='M84 84 L76 76 L70 70 L78 78 Z'/><path d='M84 56 L76 64 L70 70 L78 62 Z'/><path d='M56 84 L64 76 L70 70 L62 78 Z'/></g></g><g stroke-linecap='round'><path d='M14 20 Q22 12 30 20 Q22 28 14 20 Z'/><circle cx='22' cy='20' r='1.6' fill='%230a2540' stroke='none'/><path d='M110 20 Q118 12 126 20 Q118 28 110 20 Z'/><circle cx='118' cy='20' r='1.6' fill='%230a2540' stroke='none'/><path d='M14 120 Q22 112 30 120 Q22 128 14 120 Z'/><circle cx='22' cy='120' r='1.6' fill='%230a2540' stroke='none'/><path d='M110 120 Q118 112 126 120 Q118 128 110 120 Z'/><circle cx='118' cy='120' r='1.6' fill='%230a2540' stroke='none'/></g><g fill='%230a2540' stroke='none'><circle cx='36' cy='70' r='1.2'/><circle cx='104' cy='70' r='1.2'/><circle cx='70' cy='36' r='1.2'/><circle cx='70' cy='104' r='1.2'/></g></svg>");
+  background-size: 140px 140px;
+  background-repeat: repeat;
+}
+
+.dark .chat-pattern,
+.chat-pattern.chat-pattern-dark {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140' fill='none' stroke='%23ffffff' stroke-width='0.9' opacity='0.18'><g><circle cx='70' cy='70' r='18'/><circle cx='70' cy='70' r='10'/><circle cx='70' cy='70' r='3' fill='%23ffffff' stroke='none'/><g stroke-linecap='round'><path d='M70 50 L72 62 L70 70 L68 62 Z'/><path d='M70 90 L72 78 L70 70 L68 78 Z'/><path d='M50 70 L62 72 L70 70 L62 68 Z'/><path d='M90 70 L78 72 L70 70 L78 68 Z'/><path d='M56 56 L64 64 L70 70 L62 62 Z'/><path d='M84 84 L76 76 L70 70 L78 78 Z'/><path d='M84 56 L76 64 L70 70 L78 62 Z'/><path d='M56 84 L64 76 L70 70 L62 78 Z'/></g></g><g stroke-linecap='round'><path d='M14 20 Q22 12 30 20 Q22 28 14 20 Z'/><path d='M110 20 Q118 12 126 20 Q118 28 110 20 Z'/><path d='M14 120 Q22 112 30 120 Q22 128 14 120 Z'/><path d='M110 120 Q118 112 126 120 Q118 128 110 120 Z'/></g></svg>");
+}
