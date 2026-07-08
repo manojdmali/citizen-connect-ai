@@ -175,12 +175,6 @@ const GRIEVANCES: Grievance[] = [
   },
 ];
 
-const TABS = [
-  { key: "dashboard", label: "Dashboard", icon: LayoutGrid, to: "/" as const },
-  { key: "lodge", label: "Lodge Grievance", icon: PencilLine, to: "/" as const },
-  { key: "track", label: "Track Grievance", icon: Search, to: "/track" as const },
-  { key: "appeal", label: "Track Appeal", icon: Repeat2, to: "/" as const },
-];
 
 function TrackPage() {
   const [query, setQuery] = useState("");
