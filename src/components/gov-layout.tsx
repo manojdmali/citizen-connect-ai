@@ -16,19 +16,12 @@ export function GovLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh w-full flex-col bg-background text-foreground">
       <GovHeader onMenuClick={() => setMobileOpen(true)} />
-      <div className="flex flex-1 min-h-0">
-        <div className="hidden lg:block">
-          <GovSidebar className="h-[calc(100dvh-4rem)] sticky top-16" />
-        </div>
-
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent side="left" className="w-72 p-0">
-            <GovSidebar onNavigate={() => setMobileOpen(false)} />
-          </SheetContent>
-        </Sheet>
-
-        <main className="flex-1 min-w-0">{children}</main>
-      </div>
+      <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+        <SheetContent side="left" className="w-72 p-0">
+          <GovSidebar onNavigate={() => setMobileOpen(false)} />
+        </SheetContent>
+      </Sheet>
+      <main className="flex-1 min-w-0">{children}</main>
     </div>
   );
 }
