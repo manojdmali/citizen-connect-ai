@@ -20,16 +20,16 @@ import { useThreads } from "@/hooks/use-threads";
 import { cn } from "@/lib/utils";
 
 const QUICK_LINKS = [
-  { icon: FileText, label: "My Grievances", to: "/" },
-  { icon: PencilLine, label: "Lodge Grievances", to: "/" },
+  { icon: FileText, label: "My Grievances", to: "/grievances" },
+  { icon: PencilLine, label: "Lodge Grievances", to: "/lodge" },
   { icon: Search, label: "Track Grievance", to: "/track" },
-  { icon: Scale, label: "Track Appeal", to: "/" },
-  { icon: Landmark, label: "Government Schemes", to: "/" },
-  { icon: BookMarked, label: "Saved Responses", to: "/" },
-  { icon: Bell, label: "Notifications", to: "/" },
-  { icon: HelpCircle, label: "Help Center", to: "/" },
-  { icon: Settings, label: "Settings", to: "/" },
-];
+  { icon: Scale, label: "Track Appeal", to: "/appeals" },
+  { icon: Landmark, label: "Government Schemes", to: "/schemes" },
+  { icon: BookMarked, label: "Saved Responses", to: "/saved" },
+  { icon: Bell, label: "Notifications", to: "/notifications" },
+  { icon: HelpCircle, label: "Help Center", to: "/help" },
+  { icon: Settings, label: "Settings", to: "/settings" },
+] as const;
 
 interface GovSidebarProps {
   onNavigate?: () => void;
@@ -131,18 +131,26 @@ export function GovSidebar({ onNavigate, className }: GovSidebarProps) {
           Quick access
         </div>
         <ul className="space-y-0.5">
-          {QUICK_LINKS.map((l) => (
-            <li key={l.label}>
-              <Link
-                to={l.to}
-                onClick={onNavigate}
-                className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-sidebar-foreground/85 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
-              >
-                <l.icon className="h-4 w-4 text-muted-foreground" />
-                {l.label}
-              </Link>
-            </li>
-          ))}
+          {QUICK_LINKS.map((l) => {
+            const active = pathname === l.to;
+            return (
+              <li key={l.label}>
+                <Link
+                  to={l.to}
+                  onClick={onNavigate}
+                  className={cn(
+                    "flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors",
+                    active
+                      ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                      : "text-sidebar-foreground/85 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
+                  )}
+                >
+                  <l.icon className={cn("h-4 w-4", active ? "text-gov-navy" : "text-muted-foreground")} />
+                  {l.label}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </ScrollArea>
 
