@@ -6,6 +6,7 @@ import {
   HelpCircle,
   Landmark,
   MessageSquarePlus,
+  PencilLine,
   Scale,
   Search,
   Settings,
