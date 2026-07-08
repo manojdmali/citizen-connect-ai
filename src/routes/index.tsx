@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -22,10 +22,15 @@ export const Route = createFileRoute("/")({
 
 type TabKey = "dashboard" | "lodge" | "track" | "appeal";
 
-const TABS: { key: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+const TABS: {
+  key: TabKey;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  to?: "/track";
+}[] = [
   { key: "dashboard", label: "Dashboard", icon: LayoutGrid },
   { key: "lodge", label: "Lodge Grievance", icon: PencilLine },
-  { key: "track", label: "Track Grievance", icon: Search },
+  { key: "track", label: "Track Grievance", icon: Search, to: "/track" },
   { key: "appeal", label: "Track Appeal", icon: Repeat2 },
 ];
 
@@ -79,23 +84,36 @@ function Dashboard() {
         <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 py-2 sm:px-6">
           {TABS.map((t) => {
             const active = tab === t.key;
-            return (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setTab(t.key)}
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors",
-                  active
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
+            const cls = cn(
+              "inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors",
+              active
+                ? "text-primary"
+                : "text-muted-foreground hover:text-foreground",
+            );
+            const inner = (
+              <>
                 <t.icon className="h-4 w-4" />
                 {t.label}
                 {active && (
                   <span className="ml-1 hidden h-[3px] w-6 rounded-full bg-primary sm:inline-block" />
                 )}
+              </>
+            );
+            if (t.to) {
+              return (
+                <Link key={t.key} to={t.to} className={cls}>
+                  {inner}
+                </Link>
+              );
+            }
+            return (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setTab(t.key)}
+                className={cls}
+              >
+                {inner}
               </button>
             );
           })}
