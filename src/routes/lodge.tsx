@@ -1,8 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { PencilLine, Sparkle, Wand2 } from "lucide-react";
+import { Flower2, Grid3X3, PencilLine, Sparkle, Wand2 } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { ChatMessage, TypingIndicator } from "@/components/chat-message";
 import { ChatComposer } from "@/components/chat-composer";
 import {
@@ -11,6 +18,27 @@ import {
   type ChatMessage as ChatMessageType,
 } from "@/lib/threads";
 import { toast } from "sonner";
+
+type ChatPattern = "mandala" | "lotus" | "plain";
+
+const PATTERN_STORAGE_KEY = "cpgrams-chat-pattern";
+
+const PATTERN_OPTIONS: { value: ChatPattern; label: string; icon: React.ElementType }[] = [
+  { value: "mandala", label: "Mandala", icon: Sparkle },
+  { value: "lotus", label: "Lotus", icon: Flower2 },
+  { value: "plain", label: "Plain", icon: Grid3X3 },
+];
+
+function patternClass(pattern: ChatPattern): string {
+  switch (pattern) {
+    case "lotus":
+      return "chat-pattern-base chat-pattern-lotus";
+    case "plain":
+      return "chat-pattern-base chat-pattern-plain";
+    default:
+      return "chat-pattern-base chat-pattern";
+  }
+}
 
 export const Route = createFileRoute("/lodge")({
   head: () => ({
