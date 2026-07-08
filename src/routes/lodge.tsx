@@ -201,14 +201,39 @@ function LodgePage() {
                 <div className="text-[11px] text-muted-foreground">Describe it. I'll draft it.</div>
               </div>
             </div>
-            {(draft.subject || draft.details) && (
-              <Button size="sm" variant="outline" onClick={applyDraft} className="h-8">
-                <Wand2 className="mr-1 h-3.5 w-3.5" /> Use draft
-              </Button>
-            )}
+            <div className="flex items-center gap-2">
+              <Select value={pattern} onValueChange={(v) => setPattern(v as ChatPattern)}>
+                <SelectTrigger
+                  aria-label="Chat background"
+                  className="h-8 w-auto gap-2 border-dashed bg-background/70 px-2 text-xs hover:bg-accent"
+                >
+                  {(() => {
+                    const option = PATTERN_OPTIONS.find((o) => o.value === pattern);
+                    const Icon = option?.icon ?? Sparkle;
+                    return <Icon className="h-3.5 w-3.5 text-gov-navy" />;
+                  })()}
+                  <SelectValue placeholder="Theme" />
+                </SelectTrigger>
+                <SelectContent align="end" className="min-w-[140px]">
+                  {PATTERN_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value} className="text-xs">
+                      <span className="flex items-center gap-2">
+                        <o.icon className="h-3.5 w-3.5 text-gov-navy" />
+                        {o.label}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {(draft.subject || draft.details) && (
+                <Button size="sm" variant="outline" onClick={applyDraft} className="h-8">
+                  <Wand2 className="mr-1 h-3.5 w-3.5" /> Use draft
+                </Button>
+              )}
+            </div>
           </header>
 
-          <div ref={scrollRef} className="chat-pattern flex-1 space-y-4 overflow-y-auto px-4 py-4">
+          <div ref={scrollRef} className={`${patternClass(pattern)} flex-1 space-y-4 overflow-y-auto px-4 py-4`}>
             {messages.map((m) => (
               <ChatMessage key={m.id} message={m} />
             ))}
