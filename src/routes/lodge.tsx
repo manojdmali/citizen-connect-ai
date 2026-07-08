@@ -109,7 +109,27 @@ function LodgePage() {
   ]);
   const [pending, setPending] = useState(false);
   const [draft, setDraft] = useState<Draft>({});
+  const [pattern, setPattern] = useState<ChatPattern>("mandala");
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(PATTERN_STORAGE_KEY) as ChatPattern | null;
+      if (saved && ["mandala", "lotus", "plain"].includes(saved)) {
+        setPattern(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(PATTERN_STORAGE_KEY, pattern);
+    } catch {
+      // ignore storage errors
+    }
+  }, [pattern]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
