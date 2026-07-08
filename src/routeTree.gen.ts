@@ -19,7 +19,6 @@ import { Route as LodgeRouteImport } from './routes/lodge'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as GrievancesRouteImport } from './routes/grievances'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AppealsRouteImport } from './routes/appeals'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ChatThreadIdRouteImport } from './routes/chat.$threadId'
 
@@ -73,11 +72,6 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppealsRoute = AppealsRouteImport.update({
-  id: '/appeals',
-  path: '/appeals',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -91,7 +85,6 @@ const ChatThreadIdRoute = ChatThreadIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/appeals': typeof AppealsRoute
   '/auth': typeof AuthRoute
   '/grievances': typeof GrievancesRoute
   '/help': typeof HelpRoute
@@ -106,7 +99,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/appeals': typeof AppealsRoute
   '/auth': typeof AuthRoute
   '/grievances': typeof GrievancesRoute
   '/help': typeof HelpRoute
@@ -122,7 +114,6 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/appeals': typeof AppealsRoute
   '/auth': typeof AuthRoute
   '/grievances': typeof GrievancesRoute
   '/help': typeof HelpRoute
@@ -139,7 +130,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/appeals'
     | '/auth'
     | '/grievances'
     | '/help'
@@ -154,7 +144,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/appeals'
     | '/auth'
     | '/grievances'
     | '/help'
@@ -169,7 +158,6 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/appeals'
     | '/auth'
     | '/grievances'
     | '/help'
@@ -185,7 +173,6 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AppealsRoute: typeof AppealsRoute
   AuthRoute: typeof AuthRoute
   GrievancesRoute: typeof GrievancesRoute
   HelpRoute: typeof HelpRoute
@@ -271,13 +258,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/appeals': {
-      id: '/appeals'
-      path: '/appeals'
-      fullPath: '/appeals'
-      preLoaderRoute: typeof AppealsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
@@ -297,7 +277,6 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AppealsRoute: AppealsRoute,
   AuthRoute: AuthRoute,
   GrievancesRoute: GrievancesRoute,
   HelpRoute: HelpRoute,
