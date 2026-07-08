@@ -10,11 +10,8 @@ import {
   Clock,
   Download,
   Gavel,
-  LayoutGrid,
   MessageSquareText,
-  PencilLine,
   Phone,
-  Repeat2,
   Scale,
   Search,
   Sparkles,
@@ -192,12 +189,6 @@ const APPEALS: Appeal[] = [
   },
 ];
 
-const TABS = [
-  { key: "dashboard", label: "Dashboard", icon: LayoutGrid, to: "/" as const },
-  { key: "lodge", label: "Lodge Grievance", icon: PencilLine, to: "/lodge" as const },
-  { key: "track", label: "Track Grievance", icon: Search, to: "/track" as const },
-  { key: "appeal", label: "Track Appeal", icon: Repeat2, to: "/appeals" as const },
-];
 
 function AppealsPage() {
   const [query, setQuery] = useState("");
@@ -242,33 +233,6 @@ function AppealsPage() {
 
   return (
     <div className="relative flex min-h-[calc(100dvh-4rem)] flex-col bg-[oklch(0.985_0.005_285)]">
-      {/* Tabs bar */}
-      <div className="sticky top-16 z-30 border-b border-border/70 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 py-2 sm:px-6">
-          {TABS.map((t) => {
-            const active = t.key === "appeal";
-            return (
-              <Link
-                key={t.key}
-                to={t.to}
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors",
-                  active
-                    ? "text-primary"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <t.icon className="h-4 w-4" />
-                {t.label}
-                {active && (
-                  <span className="ml-1 hidden h-[3px] w-6 rounded-full bg-primary sm:inline-block" />
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Watermark */}
       <div
         aria-hidden
