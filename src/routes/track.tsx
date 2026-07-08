@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import {
   ArrowRight,
   Building2,
@@ -315,12 +315,12 @@ function TrackPage() {
           m.role === "user" ? (
             <UserBubble key={i}>{m.text}</UserBubble>
           ) : (
-            <>
-              <AssistantLabel key={`l-${i}`} />
-              <AssistantBubble key={i}>
+            <Fragment key={i}>
+              <AssistantLabel />
+              <AssistantBubble>
                 <p className="text-sm text-foreground">{m.text}</p>
               </AssistantBubble>
-            </>
+            </Fragment>
           ),
         )}
 
