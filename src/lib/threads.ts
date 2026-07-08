@@ -1,10 +1,20 @@
 export type ChatRole = "user" | "assistant" | "system";
 
+export interface ChatAttachment {
+  id: string;
+  name: string;
+  type: string; // MIME
+  size: number;
+  url: string; // object URL or data URL
+  kind: "image" | "pdf" | "file";
+}
+
 export interface ChatMessage {
   id: string;
   role: ChatRole;
   content: string;
   createdAt: number;
+  attachments?: ChatAttachment[];
 }
 
 export interface ChatThread {
