@@ -80,7 +80,7 @@ function Dashboard() {
   return (
     <div className="relative min-h-[calc(100dvh-4rem)] bg-[oklch(0.985_0.005_285)]">
       {/* Tabs bar */}
-      <div className="sticky top-16 z-30 border-b border-border/70 bg-white/95 backdrop-blur">
+      <div className="sticky top-14 z-30 border-b border-border/70 bg-white/95 backdrop-blur sm:top-16">
         <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 py-2 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TABS.map((t) => {
             const active = tab === t.key;
