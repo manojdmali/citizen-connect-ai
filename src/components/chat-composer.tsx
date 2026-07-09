@@ -670,6 +670,8 @@ export function ChatComposer({
               title={
                 !speechSupported
                   ? "Voice input not supported in this browser"
+                  : micPermission === "denied"
+                    ? "Microphone blocked — click for help"
                   : listening
                     ? `Listening (${currentLangLabel}) — click to stop`
                     : `Speak in ${currentLangLabel}`
