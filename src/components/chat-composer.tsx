@@ -615,12 +615,20 @@ export function ChatComposer({
           </Button>
         </div>
         <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] text-muted-foreground">
-          <span>
-            {hasUploading
-              ? "Uploading attachments…"
-              : `Enter to send · Shift+Enter for a new line${
-                  allowAttachments ? " · Images & PDF up to " + maxFileSizeMB + "MB" : ""
-                }`}
+          <span aria-live="polite">
+            {listening ? (
+              <span className="inline-flex items-center gap-1 font-medium text-destructive">
+                <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />
+                Listening in {currentLangLabel}
+                {interim ? " · " + interim : "…"}
+              </span>
+            ) : hasUploading ? (
+              "Uploading attachments…"
+            ) : (
+              `Enter to send · Shift+Enter for a new line${
+                allowAttachments ? " · Images & PDF up to " + maxFileSizeMB + "MB" : ""
+              }`
+            )}
           </span>
           <span>{value.length}/2000</span>
         </div>
