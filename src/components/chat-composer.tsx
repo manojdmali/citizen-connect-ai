@@ -94,6 +94,131 @@ export function ChatComposer({
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const timersRef = useRef<Map<string, number>>(new Map());
+  const [listening, setListening] = useState(false);
+  const [interim, setInterim] = useState("");
+  const [speechLang, setSpeechLang] = useState<string>("en-IN");
+  const [speechSupported, setSpeechSupported] = useState(true);
+  const recognitionRef = useRef<any>(null);
+  const baseTextRef = useRef<string>("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const SR =
+      (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
+    setSpeechSupported(Boolean(SR));
+    const saved = window.localStorage.getItem(SPEECH_LANG_KEY);
+    if (saved && SPEECH_LANGUAGES.some((l) => l.code === saved)) {
+      setSpeechLang(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(SPEECH_LANG_KEY, speechLang);
+    }
+    // If recognition is active and language changes, restart with new lang.
+    if (recognitionRef.current && listening) {
+      try {
+        recognitionRef.current.stop();
+      } catch {}
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speechLang]);
+
+  const stopListening = () => {
+    const rec = recognitionRef.current;
+    if (rec) {
+      try {
+        rec.stop();
+      } catch {}
+    }
+    setListening(false);
+    setInterim("");
+  };
+
+  const startListening = () => {
+    if (typeof window === "undefined") return;
+    const SR =
+      (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      toast.error(
+        "Voice input isn't supported in this browser. Try Chrome or Edge.",
+      );
+      return;
+    }
+    try {
+      const rec = new SR();
+      rec.lang = speechLang;
+      rec.continuous = true;
+      rec.interimResults = true;
+      baseTextRef.current = value ? value.replace(/\s+$/, "") + " " : "";
+
+      rec.onresult = (event: any) => {
+        let finalText = "";
+        let interimText = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const r = event.results[i];
+          if (r.isFinal) finalText += r[0].transcript;
+          else interimText += r[0].transcript;
+        }
+        if (finalText) {
+          baseTextRef.current += finalText.replace(/\s+$/, "") + " ";
+          setValue(baseTextRef.current);
+          setInterim("");
+        } else {
+          setInterim(interimText);
+          setValue(baseTextRef.current + interimText);
+        }
+      };
+      rec.onerror = (e: any) => {
+        const code = e?.error || "unknown";
+        const map: Record<string, string> = {
+          "not-allowed": "Microphone access was blocked. Enable it in your browser settings.",
+          "service-not-allowed": "Microphone access was blocked.",
+          "no-speech": "Didn't catch that — please try again.",
+          "audio-capture": "No microphone was detected.",
+          network: "Network issue during voice recognition.",
+          aborted: "",
+        };
+        const msg = map[code] ?? `Voice input error: ${code}`;
+        if (msg) toast.error(msg);
+        setListening(false);
+        setInterim("");
+      };
+      rec.onend = () => {
+        setListening(false);
+        setInterim("");
+      };
+      recognitionRef.current = rec;
+      rec.start();
+      setListening(true);
+    } catch (err) {
+      console.error(err);
+      toast.error("Couldn't start voice input.");
+      setListening(false);
+    }
+  };
+
+  const toggleListening = () => {
+    if (listening) stopListening();
+    else startListening();
+  };
+
+  useEffect(() => {
+    return () => {
+      const rec = recognitionRef.current;
+      if (rec) {
+        try {
+          rec.stop();
+        } catch {}
+      }
+    };
+  }, []);
+
+  const currentLangLabel =
+    SPEECH_LANGUAGES.find((l) => l.code === speechLang)?.label ?? speechLang;
 
   useEffect(() => {
     return () => {
