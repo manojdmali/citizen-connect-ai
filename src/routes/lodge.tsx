@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { PencilLine, Wand2 } from "lucide-react";
+import { PencilLine, Sparkle, Wand2 } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
 import { ChatMessage, TypingIndicator } from "@/components/chat-message";
