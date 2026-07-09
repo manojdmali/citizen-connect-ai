@@ -528,15 +528,78 @@ export function ChatComposer({
             rows={1}
             className="min-h-[44px] flex-1 resize-none border-0 bg-transparent p-2 text-sm shadow-none focus-visible:ring-0"
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Voice input"
-            className="shrink-0 text-muted-foreground min-h-11 min-w-11"
-          >
-            <Mic className="h-5 w-5" />
-          </Button>
+          <div className="flex shrink-0 items-center gap-0.5">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Voice input language: ${currentLangLabel}`}
+                  title={`Language: ${currentLangLabel}`}
+                  className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                >
+                  <Languages className="h-4 w-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-56 p-1">
+                <div className="px-2 pb-1 pt-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  Voice language
+                </div>
+                <div className="max-h-64 overflow-y-auto">
+                  {SPEECH_LANGUAGES.map((l) => (
+                    <button
+                      key={l.code}
+                      type="button"
+                      onClick={() => setSpeechLang(l.code)}
+                      className={
+                        "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent " +
+                        (speechLang === l.code
+                          ? "bg-accent font-medium text-foreground"
+                          : "text-foreground/80")
+                      }
+                    >
+                      <span>{l.label}</span>
+                      <span className="text-[10px] text-muted-foreground">
+                        {l.code}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
+            <Button
+              type="button"
+              variant={listening ? "default" : "ghost"}
+              size="icon"
+              onClick={toggleListening}
+              disabled={disabled || !speechSupported}
+              aria-label={listening ? "Stop voice input" : "Start voice input"}
+              aria-pressed={listening}
+              title={
+                !speechSupported
+                  ? "Voice input not supported in this browser"
+                  : listening
+                    ? `Listening (${currentLangLabel}) — click to stop`
+                    : `Speak in ${currentLangLabel}`
+              }
+              className={
+                "relative min-h-11 min-w-11 shrink-0 rounded-xl transition-colors " +
+                (listening
+                  ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  : "text-muted-foreground hover:text-foreground")
+              }
+            >
+              {listening ? (
+                <>
+                  <span className="absolute inset-0 animate-ping rounded-xl bg-destructive/40" aria-hidden />
+                  <MicOff className="relative h-5 w-5" />
+                </>
+              ) : (
+                <Mic className="h-5 w-5" />
+              )}
+            </Button>
+          </div>
           <Button
             type="submit"
             size="icon"
