@@ -4,6 +4,8 @@ import {
   FileText,
   Image as ImageIcon,
   Mic,
+  MicOff,
+  Languages,
   Paperclip,
   RotateCw,
   SendHorizontal,
@@ -11,6 +13,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { makeId, type ChatAttachment } from "@/lib/threads";
 import { toast } from "sonner";
 
@@ -22,6 +29,22 @@ interface ChatComposerProps {
   acceptTypes?: string; // input accept attr
   maxFileSizeMB?: number;
 }
+
+const SPEECH_LANGUAGES: { code: string; label: string }[] = [
+  { code: "en-IN", label: "English (India)" },
+  { code: "en-US", label: "English (US)" },
+  { code: "hi-IN", label: "हिन्दी" },
+  { code: "bn-IN", label: "বাংলা" },
+  { code: "ta-IN", label: "தமிழ்" },
+  { code: "te-IN", label: "తెలుగు" },
+  { code: "mr-IN", label: "मराठी" },
+  { code: "gu-IN", label: "ગુજરાતી" },
+  { code: "kn-IN", label: "ಕನ್ನಡ" },
+  { code: "ml-IN", label: "മലയാളം" },
+  { code: "pa-IN", label: "ਪੰਜਾਬੀ" },
+  { code: "ur-IN", label: "اردو" },
+];
+const SPEECH_LANG_KEY = "sda:speech-lang";
 
 const DEFAULT_ACCEPT = "image/*,application/pdf";
 const ALLOWED_MIME_PREFIXES = ["image/"];
@@ -71,6 +94,131 @@ export function ChatComposer({
   const ref = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const timersRef = useRef<Map<string, number>>(new Map());
+  const [listening, setListening] = useState(false);
+  const [interim, setInterim] = useState("");
+  const [speechLang, setSpeechLang] = useState<string>("en-IN");
+  const [speechSupported, setSpeechSupported] = useState(true);
+  const recognitionRef = useRef<any>(null);
+  const baseTextRef = useRef<string>("");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const SR =
+      (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
+    setSpeechSupported(Boolean(SR));
+    const saved = window.localStorage.getItem(SPEECH_LANG_KEY);
+    if (saved && SPEECH_LANGUAGES.some((l) => l.code === saved)) {
+      setSpeechLang(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(SPEECH_LANG_KEY, speechLang);
+    }
+    // If recognition is active and language changes, restart with new lang.
+    if (recognitionRef.current && listening) {
+      try {
+        recognitionRef.current.stop();
+      } catch {}
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speechLang]);
+
+  const stopListening = () => {
+    const rec = recognitionRef.current;
+    if (rec) {
+      try {
+        rec.stop();
+      } catch {}
+    }
+    setListening(false);
+    setInterim("");
+  };
+
+  const startListening = () => {
+    if (typeof window === "undefined") return;
+    const SR =
+      (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
+    if (!SR) {
+      toast.error(
+        "Voice input isn't supported in this browser. Try Chrome or Edge.",
+      );
+      return;
+    }
+    try {
+      const rec = new SR();
+      rec.lang = speechLang;
+      rec.continuous = true;
+      rec.interimResults = true;
+      baseTextRef.current = value ? value.replace(/\s+$/, "") + " " : "";
+
+      rec.onresult = (event: any) => {
+        let finalText = "";
+        let interimText = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const r = event.results[i];
+          if (r.isFinal) finalText += r[0].transcript;
+          else interimText += r[0].transcript;
+        }
+        if (finalText) {
+          baseTextRef.current += finalText.replace(/\s+$/, "") + " ";
+          setValue(baseTextRef.current);
+          setInterim("");
+        } else {
+          setInterim(interimText);
+          setValue(baseTextRef.current + interimText);
+        }
+      };
+      rec.onerror = (e: any) => {
+        const code = e?.error || "unknown";
+        const map: Record<string, string> = {
+          "not-allowed": "Microphone access was blocked. Enable it in your browser settings.",
+          "service-not-allowed": "Microphone access was blocked.",
+          "no-speech": "Didn't catch that — please try again.",
+          "audio-capture": "No microphone was detected.",
+          network: "Network issue during voice recognition.",
+          aborted: "",
+        };
+        const msg = map[code] ?? `Voice input error: ${code}`;
+        if (msg) toast.error(msg);
+        setListening(false);
+        setInterim("");
+      };
+      rec.onend = () => {
+        setListening(false);
+        setInterim("");
+      };
+      recognitionRef.current = rec;
+      rec.start();
+      setListening(true);
+    } catch (err) {
+      console.error(err);
+      toast.error("Couldn't start voice input.");
+      setListening(false);
+    }
+  };
+
+  const toggleListening = () => {
+    if (listening) stopListening();
+    else startListening();
+  };
+
+  useEffect(() => {
+    return () => {
+      const rec = recognitionRef.current;
+      if (rec) {
+        try {
+          rec.stop();
+        } catch {}
+      }
+    };
+  }, []);
+
+  const currentLangLabel =
+    SPEECH_LANGUAGES.find((l) => l.code === speechLang)?.label ?? speechLang;
 
   useEffect(() => {
     return () => {
@@ -380,15 +528,78 @@ export function ChatComposer({
             rows={1}
             className="min-h-[44px] flex-1 resize-none border-0 bg-transparent p-2 text-sm shadow-none focus-visible:ring-0"
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Voice input"
-            className="shrink-0 text-muted-foreground min-h-11 min-w-11"
-          >
-            <Mic className="h-5 w-5" />
-          </Button>
+          <div className="flex shrink-0 items-center gap-0.5">
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label={`Voice input language: ${currentLangLabel}`}
+                  title={`Language: ${currentLangLabel}`}
+                  className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                >
+                  <Languages className="h-4 w-4" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="end" className="w-56 p-1">
+                <div className="px-2 pb-1 pt-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                  Voice language
+                </div>
+                <div className="max-h-64 overflow-y-auto">
+                  {SPEECH_LANGUAGES.map((l) => (
+                    <button
+                      key={l.code}
+                      type="button"
+                      onClick={() => setSpeechLang(l.code)}
+                      className={
+                        "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs hover:bg-accent " +
+                        (speechLang === l.code
+                          ? "bg-accent font-medium text-foreground"
+                          : "text-foreground/80")
+                      }
+                    >
+                      <span>{l.label}</span>
+                      <span className="text-[10px] text-muted-foreground">
+                        {l.code}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
+            <Button
+              type="button"
+              variant={listening ? "default" : "ghost"}
+              size="icon"
+              onClick={toggleListening}
+              disabled={disabled || !speechSupported}
+              aria-label={listening ? "Stop voice input" : "Start voice input"}
+              aria-pressed={listening}
+              title={
+                !speechSupported
+                  ? "Voice input not supported in this browser"
+                  : listening
+                    ? `Listening (${currentLangLabel}) — click to stop`
+                    : `Speak in ${currentLangLabel}`
+              }
+              className={
+                "relative min-h-11 min-w-11 shrink-0 rounded-xl transition-colors " +
+                (listening
+                  ? "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  : "text-muted-foreground hover:text-foreground")
+              }
+            >
+              {listening ? (
+                <>
+                  <span className="absolute inset-0 animate-ping rounded-xl bg-destructive/40" aria-hidden />
+                  <MicOff className="relative h-5 w-5" />
+                </>
+              ) : (
+                <Mic className="h-5 w-5" />
+              )}
+            </Button>
+          </div>
           <Button
             type="submit"
             size="icon"
@@ -404,12 +615,20 @@ export function ChatComposer({
           </Button>
         </div>
         <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] text-muted-foreground">
-          <span>
-            {hasUploading
-              ? "Uploading attachments…"
-              : `Enter to send · Shift+Enter for a new line${
-                  allowAttachments ? " · Images & PDF up to " + maxFileSizeMB + "MB" : ""
-                }`}
+          <span aria-live="polite">
+            {listening ? (
+              <span className="inline-flex items-center gap-1 font-medium text-destructive">
+                <span className="inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-destructive" />
+                Listening in {currentLangLabel}
+                {interim ? " · " + interim : "…"}
+              </span>
+            ) : hasUploading ? (
+              "Uploading attachments…"
+            ) : (
+              `Enter to send · Shift+Enter for a new line${
+                allowAttachments ? " · Images & PDF up to " + maxFileSizeMB + "MB" : ""
+              }`
+            )}
           </span>
           <span>{value.length}/2000</span>
         </div>
