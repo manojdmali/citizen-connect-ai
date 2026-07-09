@@ -114,7 +114,7 @@ export function GovHeader({ onMenuClick }: GovHeaderProps) {
 
       {/* Main bar */}
       <div style={{ background: "var(--gradient-header)" }} className="relative">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-3 sm:px-6">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:h-16 sm:gap-3 sm:px-6">
         <Button
           variant="ghost"
           size="icon"
@@ -127,21 +127,21 @@ export function GovHeader({ onMenuClick }: GovHeaderProps) {
 
         <Link to="/" className="flex min-w-0 shrink-0 items-center gap-3">
           <div
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/95 text-gov-navy-deep font-bold shadow-inner"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/95 text-gov-navy-deep font-bold shadow-inner sm:h-10 sm:w-10"
             aria-hidden
           >
             <span className="text-[10px] leading-tight text-center">भारत<br/>GoI</span>
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="truncate text-sm font-semibold sm:text-base">
+              <span className="truncate text-[13px] font-semibold sm:text-base">
                 NEXTGEN <span className="text-gov-saffron">CPGRAMS</span>
               </span>
-              <Badge className="hidden sm:inline-flex gap-1 border-white/30 bg-white/15 text-[10px] font-medium text-white hover:bg-white/20">
+              <Badge className="hidden md:inline-flex gap-1 border-white/30 bg-white/15 text-[10px] font-medium text-white hover:bg-white/20">
                 <ShieldCheck className="h-3 w-3" /> Verified
               </Badge>
             </div>
-            <span className="hidden truncate text-[11px] text-white/75 sm:block">
+            <span className="hidden truncate text-[11px] text-white/75 md:block">
               Department of Administrative Reforms &amp; Public Grievances
             </span>
           </div>
@@ -197,11 +197,11 @@ export function GovHeader({ onMenuClick }: GovHeaderProps) {
         </nav>
 
         {/* Right cluster */}
-        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+        <div className="ml-auto flex items-center gap-0.5 sm:gap-2">
           <Select defaultValue="en">
             <SelectTrigger
               aria-label="Select language"
-              className="hidden h-9 w-[110px] gap-1 border-white/25 bg-white/10 text-white hover:bg-white/20 focus:ring-white/40 [&>svg]:opacity-80 md:flex"
+              className="hidden h-9 w-[110px] gap-1 border-white/25 bg-white/10 text-white hover:bg-white/20 focus:ring-white/40 [&>svg]:opacity-80 xl:flex"
             >
               <SelectValue placeholder="Language" />
             </SelectTrigger>
@@ -231,13 +231,13 @@ export function GovHeader({ onMenuClick }: GovHeaderProps) {
             <DropdownMenuTrigger asChild>
               <button
                 aria-label="Profile menu"
-                className="ml-1 hidden items-center gap-2 rounded-full border border-white/25 bg-white/10 px-2 py-1 text-sm text-white hover:bg-white/20 sm:inline-flex"
+                className="ml-1 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-1.5 py-1 text-sm text-white hover:bg-white/20 sm:px-2"
               >
                 <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15">
                   <User className="h-3.5 w-3.5" />
                 </span>
-                <span className="max-w-[120px] truncate pr-1 font-medium">Manoj Mali</span>
-                <ChevronDown className="h-3.5 w-3.5 opacity-80" />
+                <span className="hidden max-w-[120px] truncate pr-1 font-medium md:inline">Manoj Mali</span>
+                <ChevronDown className="hidden h-3.5 w-3.5 opacity-80 md:inline" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={10} className="w-56">
@@ -254,7 +254,7 @@ export function GovHeader({ onMenuClick }: GovHeaderProps) {
 
           <Button
             asChild
-            className="ml-1 hidden rounded-full bg-gov-saffron px-4 text-white shadow-md hover:brightness-110 md:inline-flex"
+            className="ml-1 hidden rounded-full bg-gov-saffron px-4 text-white shadow-md hover:brightness-110 lg:inline-flex"
           >
             <Link to="/lodge">
               <PencilLine className="mr-1.5 h-4 w-4" /> Lodge Grievance
