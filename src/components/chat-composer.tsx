@@ -98,6 +98,10 @@ export function ChatComposer({
   const [interim, setInterim] = useState("");
   const [speechLang, setSpeechLang] = useState<string>("en-IN");
   const [speechSupported, setSpeechSupported] = useState(true);
+  const [micPermission, setMicPermission] = useState<
+    "unknown" | "prompt" | "granted" | "denied"
+  >("unknown");
+  const [showPermissionHelp, setShowPermissionHelp] = useState(false);
   const recognitionRef = useRef<any>(null);
   const baseTextRef = useRef<string>("");
 
@@ -110,6 +114,17 @@ export function ChatComposer({
     const saved = window.localStorage.getItem(SPEECH_LANG_KEY);
     if (saved && SPEECH_LANGUAGES.some((l) => l.code === saved)) {
       setSpeechLang(saved);
+    }
+    // Query current mic permission if supported (Chromium/Edge/newer Safari).
+    const perms = (navigator as any).permissions;
+    if (perms?.query) {
+      perms
+        .query({ name: "microphone" as PermissionName })
+        .then((status: any) => {
+          setMicPermission(status.state);
+          status.onchange = () => setMicPermission(status.state);
+        })
+        .catch(() => {});
     }
   }, []);
 
@@ -148,6 +163,52 @@ export function ChatComposer({
       );
       return;
     }
+    if (micPermission === "denied") {
+      setShowPermissionHelp(true);
+      toast.error(
+        "Microphone is blocked. You can keep typing — see the panel above to re-enable it.",
+      );
+      return;
+    }
+    // Trigger a clear browser permission prompt first, so the user sees the
+    // native dialog even before SpeechRecognition asks. If it resolves we
+    // release the stream immediately — recognition manages its own capture.
+    const askPermission = async () => {
+      if (
+        micPermission === "granted" ||
+        !navigator?.mediaDevices?.getUserMedia
+      ) {
+        return true;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((t) => t.stop());
+        setMicPermission("granted");
+        setShowPermissionHelp(false);
+        return true;
+      } catch (err: any) {
+        const name = err?.name || "";
+        if (name === "NotAllowedError" || name === "SecurityError") {
+          setMicPermission("denied");
+          setShowPermissionHelp(true);
+          toast.error(
+            "Microphone access was denied. You can still type your message.",
+          );
+        } else if (name === "NotFoundError" || name === "OverconstrainedError") {
+          toast.error("No microphone was detected on this device.");
+        } else {
+          toast.error("Couldn't access the microphone. You can keep typing.");
+        }
+        return false;
+      }
+    };
+    askPermission().then((ok) => {
+      if (!ok) return;
+      beginRecognition(SR);
+    });
+  };
+
+  const beginRecognition = (SR: any) => {
     try {
       const rec = new SR();
       rec.lang = speechLang;
@@ -174,6 +235,10 @@ export function ChatComposer({
       };
       rec.onerror = (e: any) => {
         const code = e?.error || "unknown";
+        if (code === "not-allowed" || code === "service-not-allowed") {
+          setMicPermission("denied");
+          setShowPermissionHelp(true);
+        }
         const map: Record<string, string> = {
           "not-allowed": "Microphone access was blocked. Enable it in your browser settings.",
           "service-not-allowed": "Microphone access was blocked.",
@@ -381,6 +446,32 @@ export function ChatComposer({
         </div>
       )}
       <form onSubmit={submit} className="mx-auto max-w-3xl">
+        {showPermissionHelp && micPermission === "denied" && (
+          <div
+            role="alert"
+            className="mb-2 flex items-start gap-2 rounded-md border border-amber-400/50 bg-amber-50 px-3 py-2 text-[11px] text-amber-900 dark:bg-amber-950/40 dark:text-amber-100"
+          >
+            <MicOff className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <div className="flex-1">
+              <div className="font-medium">Microphone is blocked</div>
+              <div className="mt-0.5 leading-snug">
+                Voice input is off, but you can keep chatting by typing below. To
+                turn it on, click the{" "}
+                <span aria-hidden>🔒</span> lock icon in your browser's address
+                bar, allow <strong>Microphone</strong> for this site, then
+                reload.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowPermissionHelp(false)}
+              aria-label="Dismiss microphone help"
+              className="shrink-0 rounded p-0.5 text-amber-900/70 hover:bg-amber-100 hover:text-amber-900 dark:text-amber-100/70 dark:hover:bg-amber-900/40"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </div>
+        )}
         {attachments.length > 0 && (
           <div className="mb-2 flex flex-wrap gap-2">
             {attachments.map((a) => {
@@ -579,6 +670,8 @@ export function ChatComposer({
               title={
                 !speechSupported
                   ? "Voice input not supported in this browser"
+                  : micPermission === "denied"
+                    ? "Microphone blocked — click for help"
                   : listening
                     ? `Listening (${currentLangLabel}) — click to stop`
                     : `Speak in ${currentLangLabel}`
