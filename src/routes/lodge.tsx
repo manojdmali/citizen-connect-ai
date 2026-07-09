@@ -1,15 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Flower2, Grid3X3, PencilLine, Sparkle, Wand2 } from "lucide-react";
+import { PencilLine, Wand2 } from "lucide-react";
 import { PageShell } from "@/components/page-shell";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { ChatMessage, TypingIndicator } from "@/components/chat-message";
 import { ChatComposer } from "@/components/chat-composer";
 import {
@@ -18,27 +11,6 @@ import {
   type ChatMessage as ChatMessageType,
 } from "@/lib/threads";
 import { toast } from "sonner";
-
-type ChatPattern = "mandala" | "lotus" | "plain";
-
-const PATTERN_STORAGE_KEY = "cpgrams-chat-pattern";
-
-const PATTERN_OPTIONS: { value: ChatPattern; label: string; icon: React.ElementType }[] = [
-  { value: "mandala", label: "Mandala", icon: Sparkle },
-  { value: "lotus", label: "Lotus", icon: Flower2 },
-  { value: "plain", label: "Plain", icon: Grid3X3 },
-];
-
-function patternClass(pattern: ChatPattern): string {
-  switch (pattern) {
-    case "lotus":
-      return "chat-pattern-base chat-pattern-lotus";
-    case "plain":
-      return "chat-pattern-base chat-pattern-plain";
-    default:
-      return "chat-pattern-base chat-pattern";
-  }
-}
 
 export const Route = createFileRoute("/lodge")({
   head: () => ({
@@ -109,27 +81,7 @@ function LodgePage() {
   ]);
   const [pending, setPending] = useState(false);
   const [draft, setDraft] = useState<Draft>({});
-  const [pattern, setPattern] = useState<ChatPattern>("mandala");
   const scrollRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(PATTERN_STORAGE_KEY) as ChatPattern | null;
-      if (saved && ["mandala", "lotus", "plain"].includes(saved)) {
-        setPattern(saved);
-      }
-    } catch {
-      // ignore storage errors
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(PATTERN_STORAGE_KEY, pattern);
-    } catch {
-      // ignore storage errors
-    }
-  }, [pattern]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -201,39 +153,14 @@ function LodgePage() {
                 <div className="text-[11px] text-muted-foreground">Describe it. I'll draft it.</div>
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Select value={pattern} onValueChange={(v) => setPattern(v as ChatPattern)}>
-                <SelectTrigger
-                  aria-label="Chat background"
-                  className="h-8 w-auto gap-2 border-dashed bg-background/70 px-2 text-xs hover:bg-accent"
-                >
-                  {(() => {
-                    const option = PATTERN_OPTIONS.find((o) => o.value === pattern);
-                    const Icon = option?.icon ?? Sparkle;
-                    return <Icon className="h-3.5 w-3.5 text-gov-navy" />;
-                  })()}
-                  <SelectValue placeholder="Theme" />
-                </SelectTrigger>
-                <SelectContent align="end" className="min-w-[140px]">
-                  {PATTERN_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value} className="text-xs">
-                      <span className="flex items-center gap-2">
-                        <o.icon className="h-3.5 w-3.5 text-gov-navy" />
-                        {o.label}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {(draft.subject || draft.details) && (
-                <Button size="sm" variant="outline" onClick={applyDraft} className="h-8">
-                  <Wand2 className="mr-1 h-3.5 w-3.5" /> Use draft
-                </Button>
-              )}
-            </div>
+            {(draft.subject || draft.details) && (
+              <Button size="sm" variant="outline" onClick={applyDraft} className="h-8">
+                <Wand2 className="mr-1 h-3.5 w-3.5" /> Use draft
+              </Button>
+            )}
           </header>
 
-          <div ref={scrollRef} className={`${patternClass(pattern)} flex-1 space-y-4 overflow-y-auto px-4 py-4`}>
+          <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto bg-muted/30 px-4 py-4">
             {messages.map((m) => (
               <ChatMessage key={m.id} message={m} />
             ))}
