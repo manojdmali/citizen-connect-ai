@@ -80,12 +80,12 @@ function Dashboard() {
   return (
     <div className="relative min-h-[calc(100dvh-4rem)] bg-[oklch(0.985_0.005_285)]">
       {/* Tabs bar */}
-      <div className="sticky top-16 z-30 border-b border-border/70 bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 py-2 sm:px-6">
+      <div className="sticky top-14 z-30 border-b border-border/70 bg-white/95 backdrop-blur sm:top-16">
+        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-3 py-2 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TABS.map((t) => {
             const active = tab === t.key;
             const cls = cn(
-              "inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors",
+              "inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors sm:px-4",
               active
                 ? "text-primary"
                 : "text-muted-foreground hover:text-foreground",
@@ -137,7 +137,7 @@ function Dashboard() {
         ) : (
           <>
             {/* Stat cards */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-3">
               <StatCard
                 value="6"
                 label="Total Registered Grievances"
@@ -149,13 +149,37 @@ function Dashboard() {
               <StatCard value="0" label="Resolved" icon={<Handshake className="h-8 w-8" />} />
             </div>
 
+            {/* Quick actions — visible on all sizes, primary tap targets on mobile */}
+            <section className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {[
+                { to: "/lodge" as const, icon: PencilLine, label: "Lodge" },
+                { to: "/track" as const, icon: Search, label: "Track" },
+                { to: "/appeals" as const, icon: Repeat2, label: "Appeal" },
+                { to: "/schemes" as const, icon: Handshake, label: "Schemes" },
+              ].map((q) => (
+                <Link
+                  key={q.label}
+                  to={q.to}
+                  className="group flex items-center gap-3 rounded-2xl border border-border/70 bg-white px-4 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md"
+                >
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                    <q.icon className="h-5 w-5" />
+                  </span>
+                  <span className="min-w-0 truncate text-sm font-semibold text-foreground">
+                    {q.label}
+                  </span>
+                  <ChevronRight className="ml-auto h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+                </Link>
+              ))}
+            </section>
+
             {/* Recent grievances */}
             <section className="mt-8">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
                   Recent Grievances
                 </h2>
-                <div className="relative w-full max-w-xs">
+                <div className="relative w-full sm:max-w-xs">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
                     value={query}
@@ -170,17 +194,23 @@ function Dashboard() {
                 {filtered.map((r) => (
                   <div
                     key={r.id}
-                    className="grid grid-cols-1 items-center gap-3 rounded-2xl border border-border/70 bg-white px-4 py-4 shadow-sm transition-shadow hover:shadow-md sm:grid-cols-[minmax(180px,1fr)_minmax(200px,2fr)_minmax(180px,2fr)_auto] sm:px-6"
+                    className="grid grid-cols-1 items-start gap-3 rounded-2xl border border-border/70 bg-white px-4 py-4 shadow-sm transition-shadow hover:shadow-md md:grid-cols-[minmax(180px,1fr)_minmax(200px,2fr)_minmax(180px,2fr)_auto] md:items-center md:px-6"
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-semibold text-foreground">
+                      <div className="truncate text-sm font-semibold text-foreground" title={r.id}>
                         {r.id}
                       </div>
                       <div className="text-xs text-muted-foreground">{r.date}</div>
                     </div>
-                    <div className="min-w-0 text-sm text-foreground">{r.dept}</div>
-                    <div className="min-w-0 text-sm text-foreground">{r.subject}</div>
-                    <div className="flex items-center gap-2">
+                    <div className="min-w-0 text-sm text-foreground">
+                      <span className="md:hidden text-[10px] font-semibold uppercase tracking-wide text-muted-foreground block">Department</span>
+                      {r.dept}
+                    </div>
+                    <div className="min-w-0 text-sm text-foreground">
+                      <span className="md:hidden text-[10px] font-semibold uppercase tracking-wide text-muted-foreground block">Subject</span>
+                      {r.subject}
+                    </div>
+                    <div className="flex items-center justify-between gap-2 md:justify-end">
                       <span
                         className={cn(
                           "inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium",
