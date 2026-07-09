@@ -4,6 +4,8 @@ import {
   FileText,
   Image as ImageIcon,
   Mic,
+  MicOff,
+  Languages,
   Paperclip,
   RotateCw,
   SendHorizontal,
@@ -11,6 +13,11 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { makeId, type ChatAttachment } from "@/lib/threads";
 import { toast } from "sonner";
 
@@ -22,6 +29,22 @@ interface ChatComposerProps {
   acceptTypes?: string; // input accept attr
   maxFileSizeMB?: number;
 }
+
+const SPEECH_LANGUAGES: { code: string; label: string }[] = [
+  { code: "en-IN", label: "English (India)" },
+  { code: "en-US", label: "English (US)" },
+  { code: "hi-IN", label: "हिन्दी" },
+  { code: "bn-IN", label: "বাংলা" },
+  { code: "ta-IN", label: "தமிழ்" },
+  { code: "te-IN", label: "తెలుగు" },
+  { code: "mr-IN", label: "मराठी" },
+  { code: "gu-IN", label: "ગુજરાતી" },
+  { code: "kn-IN", label: "ಕನ್ನಡ" },
+  { code: "ml-IN", label: "മലയാളം" },
+  { code: "pa-IN", label: "ਪੰਜਾਬੀ" },
+  { code: "ur-IN", label: "اردو" },
+];
+const SPEECH_LANG_KEY = "sda:speech-lang";
 
 const DEFAULT_ACCEPT = "image/*,application/pdf";
 const ALLOWED_MIME_PREFIXES = ["image/"];
